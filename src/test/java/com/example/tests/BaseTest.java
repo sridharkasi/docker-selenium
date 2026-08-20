@@ -22,8 +22,16 @@ public abstract class BaseTest {
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--disable-gpu");
+        options.addArguments("--disable-extensions");
         options.addArguments("--window-size=1920,1080");
-        driver = new ChromeDriver(options);
+        // Chrome 111+ rejects CDP connections without an explicit allow-list, which
+        // otherwise makes session creation fail silently in headless/container runs.
+        options.addArguments("--remote-allow-origins=*");
+        try {
+            driver = new ChromeDriver(options);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Failed to start ChromeDriver: " + e.getMessage(), e);
+        }
     }
 
     @AfterMethod
