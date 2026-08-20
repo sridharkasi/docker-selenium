@@ -10,10 +10,9 @@ import java.util.List;
 /**
  * Script 2 (CI group: suite2) - https://the-internet.herokuapp.com/checkboxes
  */
-@Test(groups = "suite2")
 public class CheckboxesTest extends BaseTest {
 
-    @Test
+    @Test(groups = "suite2")
     public void togglingFirstCheckboxChangesState() {
         driver.get(BASE_URL + "/checkboxes");
         List<WebElement> checkboxes = driver.findElements(By.cssSelector("#checkboxes input"));
@@ -24,7 +23,7 @@ public class CheckboxesTest extends BaseTest {
         Assert.assertNotEquals(checkboxes.get(0).isSelected(), firstBefore);
     }
 
-    @Test
+    @Test(groups = "suite2")
     public void secondCheckboxStartsChecked() {
         driver.get(BASE_URL + "/checkboxes");
         List<WebElement> checkboxes = driver.findElements(By.cssSelector("#checkboxes input"));

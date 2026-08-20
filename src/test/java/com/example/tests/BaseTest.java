@@ -17,6 +17,7 @@ public abstract class BaseTest {
 
     @BeforeMethod
     public void setUp() {
+        System.out.println("[BaseTest] setUp() starting on instance " + System.identityHashCode(this));
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new");
         options.addArguments("--no-sandbox");
@@ -32,6 +33,7 @@ public abstract class BaseTest {
         } catch (RuntimeException e) {
             throw new RuntimeException("Failed to start ChromeDriver: " + e.getMessage(), e);
         }
+        System.out.println("[BaseTest] setUp() finished, driver=" + driver + " on instance " + System.identityHashCode(this));
     }
 
     @AfterMethod

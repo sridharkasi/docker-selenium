@@ -8,10 +8,9 @@ import org.testng.annotations.Test;
 /**
  * Script 1 (CI group: suite1) - https://the-internet.herokuapp.com/login
  */
-@Test(groups = "suite1")
 public class LoginTest extends BaseTest {
 
-    @Test
+    @Test(groups = "suite1")
     public void validLoginSucceeds() {
         driver.get(BASE_URL + "/login");
         driver.findElement(By.id("username")).sendKeys("tomsmith");
@@ -22,7 +21,7 @@ public class LoginTest extends BaseTest {
         Assert.assertTrue(flash.getText().contains("You logged into a secure area"));
     }
 
-    @Test
+    @Test(groups = "suite1")
     public void invalidLoginFails() {
         driver.get(BASE_URL + "/login");
         driver.findElement(By.id("username")).sendKeys("invalidUser");

@@ -10,10 +10,9 @@ import java.util.List;
 /**
  * Script 4 (CI group: suite4) - https://the-internet.herokuapp.com/add_remove_elements/
  */
-@Test(groups = "suite4")
 public class AddRemoveElementsTest extends BaseTest {
 
-    @Test
+    @Test(groups = "suite4")
     public void addingElementsIncreasesCount() {
         driver.get(BASE_URL + "/add_remove_elements/");
         driver.findElement(By.xpath("//button[text()='Add Element']")).click();
@@ -23,7 +22,7 @@ public class AddRemoveElementsTest extends BaseTest {
         Assert.assertEquals(deleteButtons.size(), 2);
     }
 
-    @Test
+    @Test(groups = "suite4")
     public void removingElementDecreasesCount() {
         driver.get(BASE_URL + "/add_remove_elements/");
         driver.findElement(By.xpath("//button[text()='Add Element']")).click();
