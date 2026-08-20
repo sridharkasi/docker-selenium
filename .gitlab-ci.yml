@@ -1,0 +1,56 @@
+stages:
+  - build
+  - test
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+# Setup environment: build the image once and push it to the project's registry.
+build-image:
+  stage: build
+  image: docker:24.0
+  services:
+    - docker:24.0-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t "$IMAGE_TAG" .
+    - docker push "$IMAGE_TAG"
+
+.selenium_test:
+  stage: test
+  image: docker:24.0
+  services:
+    - docker:24.0-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  needs:
+    - build-image
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker pull "$IMAGE_TAG"
+  # Each job starts its own container from the pre-built image and runs only its assigned test group.
+  script:
+    - docker run --rm --shm-size=2g "$IMAGE_TAG" -Dgroups=$TEST_GROUP
+
+test-suite1:
+  extends: .selenium_test
+  variables:
+    TEST_GROUP: suite1
+
+test-suite2:
+  extends: .selenium_test
+  variables:
+    TEST_GROUP: suite2
+
+test-suite3:
+  extends: .selenium_test
+  variables:
+    TEST_GROUP: suite3
+
+test-suite4:
+  extends: .selenium_test
+  variables:
+    TEST_GROUP: suite4

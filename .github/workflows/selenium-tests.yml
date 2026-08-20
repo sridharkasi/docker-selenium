@@ -1,0 +1,25 @@
+name: Selenium Parallel Docker Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [suite1, suite2, suite3, suite4]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t selenium-tests:${{ matrix.group }} .
+
+      # Each matrix entry starts its own fresh container running only its assigned group.
+      - name: Run ${{ matrix.group }} in container
+        run: docker run --rm --shm-size=2g selenium-tests:${{ matrix.group }} -Dgroups=${{ matrix.group }}

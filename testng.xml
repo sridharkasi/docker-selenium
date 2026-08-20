@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="ParallelDockerSuite" parallel="none">
+    <!-- Run all classes by default; CI containers filter to one group via -Dgroups=suiteN -->
+    <test name="AllTests">
+        <classes>
+            <class name="com.example.tests.LoginTest"/>
+            <class name="com.example.tests.CheckboxesTest"/>
+            <class name="com.example.tests.DropdownTest"/>
+            <class name="com.example.tests.AddRemoveElementsTest"/>
+        </classes>
+    </test>
+</suite>
