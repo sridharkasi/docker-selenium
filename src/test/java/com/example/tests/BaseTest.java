@@ -15,9 +15,10 @@ public abstract class BaseTest {
 
     protected WebDriver driver;
 
-    @BeforeMethod
+    // alwaysRun: @BeforeMethod/@AfterMethod are otherwise subject to -Dgroups filtering
+    // too, so without it they get silently skipped when a group filter is active.
+    @BeforeMethod(alwaysRun = true)
     public void setUp() {
-        System.out.println("[BaseTest] setUp() starting on instance " + System.identityHashCode(this));
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new");
         options.addArguments("--no-sandbox");
@@ -33,10 +34,9 @@ public abstract class BaseTest {
         } catch (RuntimeException e) {
             throw new RuntimeException("Failed to start ChromeDriver: " + e.getMessage(), e);
         }
-        System.out.println("[BaseTest] setUp() finished, driver=" + driver + " on instance " + System.identityHashCode(this));
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown() {
         if (driver != null) {
             driver.quit();

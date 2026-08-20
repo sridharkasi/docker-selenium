@@ -37,12 +37,10 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.version}</version>
-                <configuration>
-                    <!-- Selecting a subset of tests per CI container is done via -Dgroups=suiteN -->
-                    <suiteXmlFiles>
-                        <suiteXmlFile>testng.xml</suiteXmlFile>
-                    </suiteXmlFiles>
-                </configuration>
+                <!-- No suiteXmlFiles here: combining an external testng.xml with -Dgroups
+                     causes Surefire to rewrite the suite with method-level filtering that
+                     drops @BeforeMethod/@AfterMethod. Let Surefire auto-detect TestNG
+                     classes on the classpath instead; -Dgroups=suiteN then filters normally. -->
             </plugin>
         </plugins>
     </build>
