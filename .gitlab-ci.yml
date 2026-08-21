@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - report
 
 variables:
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
@@ -32,8 +33,23 @@ build-image:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker pull "$IMAGE_TAG"
   # Each job starts its own container from the pre-built image and runs only its assigned test group.
+  # The dind service runs the daemon in a sibling container, so a bind mount of this job's
+  # workspace wouldn't be visible to it - `docker cp` the report/screenshots out instead.
+  # "|| EXIT_CODE=$?" keeps the script running past a test failure so cleanup still happens.
   script:
-    - docker run --rm --shm-size=2g "$IMAGE_TAG" -Dgroups=$TEST_GROUP
+    - CID=$(docker create --shm-size=2g -e TEST_GROUP=$TEST_GROUP "$IMAGE_TAG" -Dgroups=$TEST_GROUP)
+    - docker start -a "$CID" || EXIT_CODE=$?
+    - mkdir -p test-reports screenshots
+    - docker cp "$CID":/app/target/test-reports/. test-reports/ || true
+    - docker cp "$CID":/app/target/screenshots/. screenshots/ || true
+    - docker rm "$CID"
+    - exit "${EXIT_CODE:-0}"
+  artifacts:
+    when: always
+    paths:
+      - test-reports/
+      - screenshots/
+    expire_in: 14 days
 
 test-suite1:
   extends: .selenium_test
@@ -54,3 +70,22 @@ test-suite4:
   extends: .selenium_test
   variables:
     TEST_GROUP: suite4
+
+# Combines all 4 suites' results-*.txt + screenshots (collected via `needs` artifacts)
+# into a single self-contained HTML report.
+merge-report:
+  stage: report
+  image: eclipse-temurin:17
+  needs:
+    - test-suite1
+    - test-suite2
+    - test-suite3
+    - test-suite4
+  script:
+    - javac -d out src/test/java/com/example/tests/ReportMerger.java
+    - java -cp out com.example.tests.ReportMerger . combined-report/report.html
+  artifacts:
+    when: always
+    paths:
+      - combined-report/report.html
+    expire_in: 14 days

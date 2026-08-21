@@ -21,5 +21,52 @@ jobs:
         run: docker build -t selenium-tests:${{ matrix.group }} .
 
       # Each matrix entry starts its own fresh container running only its assigned group.
+      # Skip --rm so the report/screenshots can be copied out before the container is removed;
+      # "|| EXIT_CODE=$?" keeps the script running past a test failure so cleanup still happens.
       - name: Run ${{ matrix.group }} in container
-        run: docker run --rm --shm-size=2g selenium-tests:${{ matrix.group }} -Dgroups=${{ matrix.group }}
+        run: |
+          CID=$(docker create --shm-size=2g -e TEST_GROUP=${{ matrix.group }} selenium-tests:${{ matrix.group }} -Dgroups=${{ matrix.group }})
+          docker start -a "$CID" || EXIT_CODE=$?
+          mkdir -p report/test-reports report/screenshots
+          docker cp "$CID":/app/target/test-reports/. report/test-reports/ || true
+          docker cp "$CID":/app/target/screenshots/. report/screenshots/ || true
+          docker rm "$CID"
+          exit "${EXIT_CODE:-0}"
+
+      - name: Upload ${{ matrix.group }} report data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.group }}
+          path: report/
+          retention-days: 14
+          if-no-files-found: warn
+
+  merge-report:
+    name: Merge combined report
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all suite report artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: raw-*
+          path: raw
+          merge-multiple: true
+
+      - name: Compile report merger
+        run: javac -d out src/test/java/com/example/tests/ReportMerger.java
+
+      - name: Build combined report
+        run: java -cp out com.example.tests.ReportMerger raw combined-report/report.html
+
+      - name: Upload combined report
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-report
+          path: combined-report/report.html
+          retention-days: 14
